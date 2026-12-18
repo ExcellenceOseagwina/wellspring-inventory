@@ -1,212 +1,156 @@
-# Wellspring University Inventory System
+# Wellspring University Inventory Management System
 
-This is a web-based inventory management system for Wellspring University. This website lets authenticated users create departments, record equipment, upload item images or videos, review recent activity, and generate printable inventory reports.
+A web application for managing university equipment across departments. Staff can sign up and sign in, review inventory summaries, add and update equipment records, track item condition and acquisition dates, attach images or videos, and review recent inventory activity.
 
-## Tech Stack
+## Features
 
-- Frontend: HTML, CSS, and JavaScript
-- Backend: Node.js and Express
-- Authentication: Supabase Auth
-- Database: Supabase Postgres
-- File storage: Supabase Storage
-- Upload handling: Multer
-- Deployment config: Vercel
+- Account registration, sign-in, and password recovery through Supabase Auth.
+- Dashboard summaries and department-level inventory views.
+- Create and remove departments.
+- Add, edit, search, and remove equipment records.
+- Track quantity, condition, acquisition date, comments, and media.
+- Browse equipment media and recent inventory activity.
+- Generate inventory reports from the dashboard.
+- Responsive pages built with plain HTML, CSS, and JavaScript.
 
-## Project Structure
+## Technology
 
-```text
-wellspring-inventory/
-  backend/
-    config/supabase.js
-    controllers/
-      authController.js
-      inventoryController.js
-    data/
-      departments.json
-      inventory-items.json
-    middleware/auth.js
-    routes/
-      authRoutes.js
-      inventoryRoutes.js
-    sql/
-      add-acquisition-date.sql
-      add-departments.sql
-      add-inventory-activity.sql
-      allow-missing-condition.sql
-    utils/upload.js
-    .env.example
-    package.json
-    server.js
-  frontend/
-    assets/
-    css/style.css
-    js/
-      activity.js
-      api-base.js
-      auth.js
-      dashboard.js
-      department.js
-      media.js
-    pages/
-      departments/department.html
-      all-media.html
-      dashboard.html
-      forgot-password.html
-      login.html
-      recent-activity.html
-      reset-password.html
-      signup.html
-    about.html
-    home.html
-  README.md
-  SYSTEM_DOCUMENTATION.md
-  USER_DOCUMENTATION.md
-  package.json
-  vercel.json
-```
+- **Frontend:** HTML, CSS, browser JavaScript
+- **Backend:** Node.js, Express 5
+- **Data and authentication:** Supabase (Postgres, Auth, and Storage)
+- **Deployment configuration:** Vercel (`vercel.json`)
 
-## Main Features
-
-- User signup, login, logout, forgot password, and reset password.
-- Protected dashboard for authenticated users.
-- Dynamic department creation and deletion.
-- Search/filter department cards on the dashboard by department name or slug.
-- Department inventory pages generated from department URL parameters.
-- Equipment records with name, quantity, condition, acquisition date, comments, image, and video.
-- Equipment edit and delete actions.
-- Search within a department by item name, quantity, condition, acquisition date, or comments.
-- Dashboard totals by equipment quantity, department, and condition.
-- Recent activity history for added, edited, and deleted records.
-- All media gallery for uploaded item images and videos.
-- Printable report with summary, department totals, item details, and recent activity.
-- Backend static file serving, API health check, and Vercel routing.
-
-## Environment Variables
-
-Create `backend/.env` from `backend/.env.example`:
-
-```env
-PORT=5000
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-```
-
-The backend can fall back to `SUPABASE_ANON_KEY`, but the service role key is recommended for this project setup. Keep service role keys only in backend environment files or hosting environment variables.
-
-## Supabase Setup
-
-Create a Supabase project and a public storage bucket named `inventory`.
-
-Create the inventory table:
-
-```sql
-create table if not exists inventory_items (
-  id uuid primary key default gen_random_uuid(),
-  department text not null,
-  name text not null,
-  quantity integer not null default 1 check (quantity >= 1),
-  condition text not null check (
-    condition in ('good', 'outdated', 'for_repair', 'for_replacement', 'missing')
-  ),
-  acquisition_date date,
-  image_url text,
-  video_url text,
-  comments text,
-  created_by uuid references auth.users(id),
-  created_at timestamptz not null default now()
-);
-```
-
-Then run the helper migrations in Supabase SQL Editor:
-
-```sql
--- Allows departments to be managed dynamically.
--- File: backend/sql/add-departments.sql
-
--- Adds the acquisition date field if the table was created earlier.
--- File: backend/sql/add-acquisition-date.sql
-
--- Adds permanent add/edit/delete history.
--- File: backend/sql/add-inventory-activity.sql
-
--- Adds the missing condition to older condition constraints.
--- File: backend/sql/allow-missing-condition.sql
-```
-
-For convenience, each migration is stored in the `backend/sql/` folder and can be copied directly into the Supabase SQL Editor.
-
-## Run Locally
-
-Install dependencies:
-
-```bash
-npm install
-cd backend
-npm install
-```
-
-Start from the repository root:
-
-```bash
-npm start
-```
-
-Or start from the backend folder:
-
-```bash
-cd backend
-npm start
-```
-
-Open:
+## Project structure
 
 ```text
-http://localhost:5000
+.
+├── api/                    # Vercel serverless API entry point
+├── backend/
+│   ├── config/              # Supabase client setup
+│   ├── controllers/         # Authentication and inventory handlers
+│   ├── data/                # Local JSON fallback data
+│   ├── middleware/          # Authentication middleware
+│   ├── routes/              # Express API routes
+│   ├── sql/                 # Supabase schema update scripts
+│   ├── utils/               # Upload configuration
+│   ├── app.js               # Express app and static frontend hosting
+│   ├── server.js            # Local development server
+│   └── .env.example         # Backend environment variable template
+├── frontend/
+│   ├── assets/              # Images, logo, and web app icons
+│   ├── css/                 # Application styles
+│   ├── js/                  # Frontend logic and API calls
+│   ├── pages/               # Login, dashboard, department, and other pages
+│   ├── about.html
+│   └── home.html
+├── package.json             # Root start command and dependencies
+└── vercel.json              # Vercel build and route configuration
 ```
 
-The backend serves the frontend files and exposes the API on the same origin. If the frontend is opened directly from the file system, it calls `http://localhost:5000` as the API origin.
+## Requirements
 
-## API Overview
+- Node.js 18 or later and npm.
+- A Supabase project for authentication, database access, and media storage.
 
-Public endpoints:
+## Run locally
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| GET | `/api` | API welcome message |
-| GET | `/api/health` | Health check |
-| POST | `/api/auth/signup` | Create account |
-| POST | `/api/auth/login` | Sign in |
-| POST | `/api/auth/forgot-password` | Send reset link |
-| POST | `/api/auth/reset-password` | Update password |
+1. Install the root dependencies:
 
-Protected inventory endpoints require:
+   ```bash
+   npm install
+   ```
 
-```text
-Authorization: Bearer <supabase-access-token>
-```
+2. Copy `backend/.env.example` to `backend/.env` and fill in your Supabase project settings:
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| GET | `/api/inventory/dashboard` | Dashboard totals and department list |
-| GET | `/api/inventory/report` | Printable report data |
-| GET | `/api/inventory/activity` | Recent activity |
-| GET | `/api/inventory/media` | Items with image or video uploads |
-| GET | `/api/inventory/departments` | List departments |
-| POST | `/api/inventory/departments` | Create department |
-| DELETE | `/api/inventory/departments/:slug` | Delete empty department |
-| GET | `/api/inventory/department/:dept` | List one department's equipment |
-| POST | `/api/inventory/items` | Create equipment |
-| PUT | `/api/inventory/items/:id` | Update equipment |
-| DELETE | `/api/inventory/items/:id` | Delete equipment |
-| POST | `/api/inventory/upload` | Upload image or video |
+   ```dotenv
+   PORT=5000
+   SUPABASE_URL=https://your-project.supabase.co
+   SUPABASE_ANON_KEY=your-supabase-anon-key
+   SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+   ```
 
-## Deployment Notes
+   The server requires `SUPABASE_URL` and at least one Supabase key. The anon key is used for user-scoped requests; the service role key enables server-side administrative access where configured. Keep the service role key secret: never put it in frontend code or commit your `.env` file.
 
-`vercel.json` routes `/api/*` to `backend/server.js` and serves the static frontend from `frontend/`. In production, add the Supabase environment variables to the hosting platform and confirm the `inventory` bucket and SQL migrations are available.
+3. Configure the Supabase database and storage as described below.
 
-When `VERCEL=1`, local JSON fallback files are not used. Department and fallback item data are stored through Supabase-backed storage paths when a migration is missing, but the recommended production setup is to run all SQL migrations.
+4. Start the app from the repository root:
 
-## Documentation
+   ```bash
+   npm start
+   ```
 
-- User guide: `USER_DOCUMENTATION.md`
-- System documentation: `SYSTEM_DOCUMENTATION.md`
+   Or use the backend's development command, which restarts Node when files change:
+
+   ```bash
+   npm --prefix backend run dev
+   ```
+
+5. Open [http://localhost:5000](http://localhost:5000). The API health endpoint is [http://localhost:5000/api/health](http://localhost:5000/api/health).
+
+The Express app serves the `frontend/` directory and its home page at `/`. For local use, access the site through this server rather than opening the HTML files directly.
+
+## Supabase setup
+
+The application expects a Supabase `inventory_items` table with fields used by the app: `id`, `department`, `name`, `quantity`, `condition`, `acquisition_date`, `comments`, `image_url`, `video_url`, `created_by`, and `created_at`. Authentication uses Supabase Auth. Inventory API routes require a valid Supabase bearer token.
+
+Run these scripts in the Supabase SQL Editor when setting up or updating the database:
+
+| Script | Purpose |
+| --- | --- |
+| [`backend/sql/add-departments.sql`](backend/sql/add-departments.sql) | Creates department storage and removes the fixed department constraint on inventory items. |
+| [`backend/sql/add-acquisition-date.sql`](backend/sql/add-acquisition-date.sql) | Adds the acquisition date field. |
+| [`backend/sql/allow-missing-condition.sql`](backend/sql/allow-missing-condition.sql) | Allows `missing` as an equipment condition. |
+| [`backend/sql/add-inventory-activity.sql`](backend/sql/add-inventory-activity.sql) | Creates the activity log table. |
+
+The app uploads media to a **public Supabase Storage bucket named `inventory`** and serves uploaded objects using their public URLs. Create the bucket and configure storage policies appropriate to your deployment. The service role key, if used, belongs only in the backend environment.
+
+In local development, department and item data can fall back to JSON files under `backend/data/` in some database fallback cases. This local fallback is disabled on Vercel; use Supabase storage/database for deployed persistence.
+
+## Pages
+
+- `/` or `/home.html` — home page
+- `/about.html` — about page
+- `/pages/signup.html` — account registration
+- `/pages/login.html` — sign-in
+- `/pages/forgot-password.html` — request a password reset
+- `/pages/reset-password.html` — set a new password
+- `/pages/dashboard.html` — dashboard, departments, and reports
+- `/pages/departments/department.html?dept=<slug>` — department equipment
+- `/pages/all-media.html` — inventory media gallery
+- `/pages/recent-activity.html` — recent inventory changes
+
+## API overview
+
+All endpoints are under `/api`. Inventory endpoints require an `Authorization: Bearer <access_token>` header. Authentication endpoints are public.
+
+| Method | Path | Purpose | Auth |
+| --- | --- | --- | --- |
+| `GET` | `/api` | API information | No |
+| `GET` | `/api/health` | Health check | No |
+| `POST` | `/api/auth/signup` | Register an account | No |
+| `POST` | `/api/auth/login` | Sign in | No |
+| `POST` | `/api/auth/forgot-password` | Request a password reset email | No |
+| `POST` | `/api/auth/reset-password` | Update password using reset tokens | No |
+| `GET` | `/api/inventory` | Inventory API information | No |
+| `GET` | `/api/inventory/dashboard` | Dashboard counts and department totals | Yes |
+| `GET` | `/api/inventory/report` | Inventory report data | Yes |
+| `GET` | `/api/inventory/activity` | Recent inventory activity | Yes |
+| `GET` | `/api/inventory/media` | Equipment with media | Yes |
+| `GET` | `/api/inventory/departments` | List departments | Yes |
+| `POST` | `/api/inventory/departments` | Create a department | Yes |
+| `DELETE` | `/api/inventory/departments/:slug` | Remove a department | Yes |
+| `GET` | `/api/inventory/department/:dept` | List items for a department | Yes |
+| `POST` | `/api/inventory/items` | Create an equipment item | Yes |
+| `PUT` | `/api/inventory/items/:id` | Update an equipment item | Yes |
+| `DELETE` | `/api/inventory/items/:id` | Delete an equipment item | Yes |
+| `POST` | `/api/inventory/upload` | Upload a file (`multipart/form-data`, field `file`) | Yes |
+
+## Deployment
+
+The repository includes Vercel configuration for serving the frontend and routing `/api/*` requests through `api/index.js`. Add the required Supabase environment variables to the Vercel project settings and configure the Supabase schema, auth redirect URLs, and storage bucket for the deployed domain. Vercel's filesystem is not used for persistent fallback JSON data.
+
+## Development notes
+
+- Frontend API calls use the current origin when deployed and `http://localhost:5000` for local development.
+- Password reset redirect URLs must be allowed in the Supabase Auth URL configuration.
+- `backend/package.json` contains a placeholder test script; no automated test suite is currently configured.
